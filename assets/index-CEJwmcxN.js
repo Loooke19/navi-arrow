@@ -4664,7 +4664,7 @@ void main() {
         vec3 col = mix(vec3(0.10, 0.62, 1.0), vec3(0.55, 0.98, 1.0), core);
         gl_FragColor = vec4(col, a);
       }
-    `});n.push(a);const o=new _t(r,a);o.position.y=.015,o.renderOrder=2,e.add(o);const l=new en;e.add(l);const c=new rn(.32,1.28);t.push(c);const h=new Rt({transparent:!0,depthWrite:!1,side:Ct,uniforms:{uTime:{value:0}},vertexShader:`
+    `});n.push(a);const o=new _t(r,a);o.position.y=.015,o.renderOrder=2,e.add(o);const l=new en;e.add(l);const c=new rn(.2,1.28);t.push(c);const h=new Rt({transparent:!0,depthWrite:!1,side:Ct,uniforms:{uTime:{value:0}},vertexShader:`
       varying vec2 vUv;
       void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
     `,fragmentShader:`
@@ -4708,29 +4708,29 @@ void main() {
         float a = clamp(max(glassA, max(innerRing * 0.95, outerRing)) + halo * (1.0 - disc), 0.0, 1.0);
         gl_FragColor = vec4(col, a);
       }
-    `});n.push(g);const x=new _t(f,g);x.position.set(0,1.72,0),x.renderOrder=4,d.add(x);const m=Au();i.push(m);const p=new rn(.68,.68);t.push(p);const S=new xn({map:m,transparent:!0,depthWrite:!1,side:Ct});n.push(S);const T=new _t(p,S);T.position.set(0,1.72,.02),T.renderOrder=5,d.add(T);const b=Ru(s);i.push(b);const A=new rn(1.76,.5);t.push(A);const w=new xn({map:b,transparent:!0,depthWrite:!1,side:Ct});n.push(w);const _=new _t(A,w);_.position.set(0,2.66,.02),_.renderOrder=6,d.add(_);const y=new I,U=new I;return{group:e,update(C,N){a.uniforms.uTime.value=C,h.uniforms.uTime.value=C,g.uniforms.uTime.value=C,d.position.y=Math.sin(C*2.1)*.035,N.getWorldPosition(y),e.getWorldPosition(U);const F=y.x-U.x,V=y.z-U.z;F*F+V*V>1e-6&&(l.rotation.y=Math.atan2(F,V))},dispose(){t.forEach(C=>C.dispose()),n.forEach(C=>C.dispose()),i.forEach(C=>C.dispose())}}}function px(s="到达目的地"){const e=new en,t=[],n=[],i=[],r=new rn(2.4,2.4);r.rotateX(-Math.PI/2),t.push(r);const a=new Rt({transparent:!0,depthWrite:!1,uniforms:{uTime:{value:0}},vertexShader:`
+    `});n.push(g);const x=new _t(f,g);x.position.set(0,1.72,0),x.renderOrder=4,d.add(x);const m=Au();i.push(m);const p=new rn(.68,.68);t.push(p);const S=new xn({map:m,transparent:!0,depthWrite:!1,side:Ct});n.push(S);const T=new _t(p,S);T.position.set(0,1.72,.02),T.renderOrder=5,d.add(T);const b=Ru(s);i.push(b);const A=new rn(1.76,.5);t.push(A);const w=new xn({map:b,transparent:!0,depthWrite:!1,side:Ct});n.push(w);const _=new _t(A,w);_.position.set(0,2.66,.02),_.renderOrder=6,d.add(_);const y=new I,U=new I;return{group:e,update(C,N){a.uniforms.uTime.value=C,h.uniforms.uTime.value=C,g.uniforms.uTime.value=C,d.position.y=Math.sin(C*2.1)*.035,N.getWorldPosition(y),e.getWorldPosition(U);const F=y.x-U.x,V=y.z-U.z;F*F+V*V>1e-6&&(l.rotation.y=Math.atan2(F,V))},dispose(){t.forEach(C=>C.dispose()),n.forEach(C=>C.dispose()),i.forEach(C=>C.dispose())}}}function px(s="到达目的地"){const e=new en,t=[],n=[],i=[],r=new rn(1.85,1.85);r.rotateX(-Math.PI/2),t.push(r);const a=new Rt({transparent:!0,depthWrite:!1,uniforms:{uTime:{value:0}},vertexShader:`
       varying vec2 vUv;
       void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
     `,fragmentShader:`
       uniform float uTime;
       varying vec2 vUv;
       void main() {
-        float d = length(vUv - 0.5) * 2.0; // 0..1 对应半径 0..1.2m
+        float d = length(vUv - 0.5) * 2.0; // 0..1 对应半径 0..0.925m
         vec3 arrowBlue = vec3(0.176, 0.549, 1.0); // #2D8CFF
         vec3 arrowWhite = vec3(0.961, 0.969, 0.976); // #F5F7F9
 
-        // 中心柔光底盘（0..0.56）
-        float disc = smoothstep(0.60, 0.54, d) * 0.24;
+        // 中心柔光底盘（0..0.42）
+        float disc = smoothstep(0.45, 0.39, d) * 0.28;
 
-        // 主圆环（r = 0.58）：蓝底 + 白内沿，呼应箭头造型
-        float blueRing = exp(-pow((d - 0.58) * 26.0, 2.0));
-        float whiteRing = exp(-pow((d - 0.545) * 42.0, 2.0));
+        // 主圆环（r = 0.43，贴合圆柱底部半径 0.40m）：蓝底 + 白内沿
+        float blueRing = exp(-pow((d - 0.43) * 28.0, 2.0));
+        float whiteRing = exp(-pow((d - 0.395) * 44.0, 2.0));
 
-        // 向外扩散脉冲波纹（r = 0.58 -> 0.98）
+        // 向外扩散脉冲波纹（r = 0.43 -> 0.98）
         float p1 = fract(uTime * 0.52);
         float p2 = fract(uTime * 0.52 + 0.5);
-        float r1 = mix(0.56, 0.98, p1);
-        float r2 = mix(0.56, 0.98, p2);
+        float r1 = mix(0.43, 0.98, p1);
+        float r2 = mix(0.43, 0.98, p2);
         float wave1 = exp(-pow((d - r1) * 24.0, 2.0)) * (1.0 - p1) * 0.72;
         float wave2 = exp(-pow((d - r2) * 24.0, 2.0)) * (1.0 - p2) * 0.72;
 
@@ -4739,7 +4739,7 @@ void main() {
         float a = clamp(disc + blueRing * 0.92 + whiteRing * 0.85 + wave1 + wave2, 0.0, 1.0) * smoothstep(1.0, 0.90, d);
         gl_FragColor = vec4(col, a);
       }
-    `});n.push(a);const o=new _t(r,a);o.position.y=.015,o.renderOrder=2,e.add(o);const l=new ll(.68,.7,2.25,64,1,!0);l.translate(0,1.125,0),t.push(l);const c=new Rt({transparent:!0,depthWrite:!1,side:Ct,uniforms:{uTime:{value:0}},vertexShader:`
+    `});n.push(a);const o=new _t(r,a);o.position.y=.015,o.renderOrder=2,e.add(o);const l=new ll(.38,.4,2.25,64,1,!0);l.translate(0,1.125,0),t.push(l);const c=new Rt({transparent:!0,depthWrite:!1,side:Ct,uniforms:{uTime:{value:0}},vertexShader:`
       varying vec2 vUv;
       varying vec3 vNormalView;
       varying vec3 vViewDir;
@@ -4758,19 +4758,33 @@ void main() {
       void main() {
         vec3 arrowBlue = vec3(0.176, 0.549, 1.0); // #2D8CFF
         vec3 arrowWhite = vec3(0.961, 0.969, 0.976); // #F5F7F9
+        vec3 pulseHi = mix(vec3(0.56, 0.85, 1.0), arrowWhite, 0.55);
 
         // 从下到上平滑渐隐（底部最实，顶部消散归零）
-        float vertFade = pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.75);
+        float vertFade = pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.70);
         // 贴地根部微亮白边呼应地面圆环
         float baseRim = exp(-vUv.y * 22.0) * 0.55;
-        // 轻柔上行流光
-        float flow = 0.86 + 0.14 * sin(vUv.y * 12.0 - uTime * 2.8);
-        // 圆柱侧缘菲涅尔提亮，正面更通透、两侧有光幕边界感
+
+        // 导航光幕同款从下到上快速扫过的亮光脉冲（锐利前缘 + 柔和拖尾）
+        float pulsePhase = fract(uTime / 1.9);
+        float sweepT = clamp(pulsePhase / 0.78, 0.0, 1.0);
+        float pulseY = mix(-0.06, 1.02, pow(sweepT, 1.25));
+        float dPulse = vUv.y - pulseY;
+        float pulseShape = (dPulse >= 0.0)
+          ? exp(-pow(dPulse / 0.032, 2.0))
+          : exp(-pow(dPulse / 0.11, 2.0));
+        float pulseWindow = smoothstep(0.0, 0.07, pulsePhase) * (1.0 - smoothstep(0.66, 0.78, pulsePhase));
+        float pulseGlow = pulseShape * pulseWindow * (1.0 - smoothstep(0.80, 1.0, vUv.y));
+
+        // 圆柱侧缘菲涅尔提亮，正面通透、两侧有光幕边界感
         float ndotv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
-        float fresnel = mix(1.0, 0.52, pow(ndotv, 1.2));
+        float fresnel = mix(1.0, 0.55, pow(ndotv, 1.2));
 
         vec3 col = mix(arrowBlue, arrowWhite, baseRim * 0.65);
-        float a = clamp((vertFade * 0.68 * fresnel * flow) + baseRim * 0.45, 0.0, 0.88);
+        col = mix(col, pulseHi, clamp(pulseGlow * 0.92, 0.0, 1.0));
+        float baseA = vertFade * 0.66 * fresnel + baseRim * 0.45;
+        float pulseA = pulseGlow * (0.48 + 0.35 * fresnel);
+        float a = clamp(baseA + pulseA, 0.0, 0.92);
         gl_FragColor = vec4(col, a);
       }
     `});n.push(c);const h=new _t(l,c);h.position.y=.015,h.renderOrder=3,e.add(h);const u=new en;e.add(u);const d=Au();i.push(d);const f=new rn(.56,.56);t.push(f);const g=new xn({map:d,transparent:!0,depthWrite:!1,side:Ct});n.push(g);const x=new _t(f,g);x.position.set(0,1.48,.02),x.renderOrder=4,u.add(x);const m=Ru(s,"beam");i.push(m);const p=new rn(1.76,.5);t.push(p);const S=new xn({map:m,transparent:!0,depthWrite:!1,side:Ct});n.push(S);const T=new _t(p,S);T.position.set(0,2.08,.02),T.renderOrder=5,u.add(T);const b=new I,A=new I;return{group:e,update(w,_){a.uniforms.uTime.value=w,c.uniforms.uTime.value=w,u.position.y=Math.sin(w*2)*.035,_.getWorldPosition(b),e.getWorldPosition(A);const y=b.x-A.x,U=b.z-A.z;y*y+U*U>1e-6&&(u.rotation.y=Math.atan2(y,U))},dispose(){t.forEach(w=>w.dispose()),n.forEach(w=>w.dispose()),i.forEach(w=>w.dispose())}}}function Cu(s,e,t,n){if(!e)return s;const i=(t||1)/(n||1);if(i>e){const r=e/i,a=(1-r)/2;return(s-a)/r}return s}function mx(s,e,t,n){if(!e)return s;const i=t/n;if(i<e){const r=i/e;return(1-r)/2+s*r}return s}function hh(s,e,t,n,i){const r=Cu(s,e,t,n),a=St.degToRad(i),o=Math.atan((2*r-1)*Math.tan(a/2));return St.radToDeg(o)}function gx(s,e,t,n,i,r){const a=r,o=Cu(t,n,i,a)*a;let l=0,c=1/0;const h=[],u=new I,d=new I;for(const x of s){if(d.copy(x).applyMatrix4(e.matrixWorldInverse),d.z>=-e.near)continue;u.copy(x).project(e);const m=(1-(u.y+1)/2)*a;h.push({x:(u.x+1)/2,y:m/a}),l=Math.max(l,o-m),c=m-o}const f=Math.abs(c);return{ok:l<=.5&&f<=a*.03+8,maxAbove:l,farthestGap:f,horizonPx:o,points:h}}const _x=String.raw,vx=_x`
