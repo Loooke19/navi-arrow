@@ -4665,7 +4665,7 @@ uniform float uTime;
 uniform float uIndex;
 
 float sdChevron(vec2 p) {
-  const float halfW = 0.37;
+  const float halfW = 0.360;
   const float yFront = 0.33;
   const float yBack = -0.02;
   const float slope = 0.86;
@@ -4691,37 +4691,52 @@ float sdChevron(vec2 p) {
     bvec3 c = bvec3(p.y >= pts[i].y, p.y < pts[j].y, e.x * w.y > e.y * w.x);
     if (all(c) || all(not(c))) s *= -1.0;
   }
-  return s * sqrt(d) - 0.005;
+  return s * sqrt(d) - 0.004;
 }
 
 void main() {
   vec2 p = vLocalPos;
+  float d = sdChevron(p);
 
-  // 交错点阵圆点（仅渲染中心完全落在内缩安全区内的圆点，无外框描边）
-  const float pitchX = 0.044;
-  const float pitchY = 0.040;
-  const float dotRadius = 0.0145;
-  const float margin = 0.014;
+  // 紧贴细描边 + 极淡清透冰蓝光晕（避免浓重发脏）
+  float lineDist = abs(d);
+  float lineCore = smoothstep(0.009, 0.002, lineDist);
+  float outerEnv = smoothstep(0.14, 0.01, max(0.0, d));
+  float lineHalo = (exp(-lineDist * 55.0) * 0.52 + exp(-lineDist * 24.0) * 0.12) * outerEnv;
 
-  float row = floor(p.x / pitchX + 0.5);
-  float rowOffset = mod(abs(row), 2.0) * 0.5 * pitchY;
-  float col = floor((p.y - rowOffset) / pitchY + 0.5);
-  vec2 dotCenter = vec2(row * pitchX, col * pitchY + rowOffset);
+  // 交错点阵圆点（3x3 邻域求最近有效圆点，消除单格光晕切块感，并紧贴描边内侧）
+  const float pitchX = 0.042;
+  const float pitchY = 0.038;
+  const float dotRadius = 0.0135;
+  const float margin = 0.0075;
 
-  float dotInside = step(sdChevron(dotCenter), -(margin + dotRadius));
-  float distToDot = length(p - dotCenter);
-  float dotCore = smoothstep(dotRadius + 0.003, dotRadius - 0.003, distToDot) * dotInside;
-  float dotHalo = exp(-max(0.0, distToDot - dotRadius) * 40.0) * 0.72 * dotInside;
+  float baseRow = floor(p.x / pitchX + 0.5);
+  float minDotDist = 10.0;
+  for (int dr = -1; dr <= 1; dr++) {
+    float r = baseRow + float(dr);
+    float rOff = mod(abs(r), 2.0) * 0.5 * pitchY;
+    float baseCol = floor((p.y - rOff) / pitchY + 0.5);
+    for (int dc = -1; dc <= 1; dc++) {
+      float c = baseCol + float(dc);
+      vec2 dcPos = vec2(r * pitchX, c * pitchY + rOff);
+      if (sdChevron(dcPos) < -(margin + dotRadius)) {
+        minDotDist = min(minDotDist, length(p - dcPos));
+      }
+    }
+  }
+
+  float dotCore = smoothstep(dotRadius + 0.0028, dotRadius - 0.0025, minDotDist);
+  float dotHalo = exp(-max(0.0, minDotDist - dotRadius) * 82.0) * 0.34;
 
   // 沿路线向前的轻柔脉冲波
-  float pulse = 0.86 + 0.22 * pow(0.5 + 0.5 * sin(uTime * 3.0 - uIndex * 0.8), 2.0);
+  float pulse = 0.88 + 0.18 * pow(0.5 + 0.5 * sin(uTime * 3.0 - uIndex * 0.8), 2.0);
 
-  vec3 coreColor = mix(uHighlight, vec3(0.95, 0.99, 1.0), 0.72);
-  vec3 haloColor = mix(uPrimary, uHighlight, 0.25);
+  vec3 coreColor = mix(uHighlight, vec3(0.96, 0.99, 1.0), 0.78);
+  vec3 haloColor = mix(uPrimary, uHighlight, 0.55);
 
-  vec3 colOut = (haloColor * dotHalo + coreColor * dotCore) * pulse;
+  vec3 colOut = (haloColor * (lineHalo + dotHalo) + coreColor * max(lineCore, dotCore)) * pulse;
 
-  float alpha = clamp((dotHalo * 0.78 + dotCore) * pulse, 0.0, 1.0);
+  float alpha = clamp((lineHalo * 0.72 + dotHalo * 0.55 + max(lineCore, dotCore)) * pulse, 0.0, 1.0);
   if (alpha < 0.008) discard;
   gl_FragColor = vec4(colOut, alpha);
 }
